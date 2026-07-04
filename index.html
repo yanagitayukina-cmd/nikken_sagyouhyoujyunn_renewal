@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作業標準書(及び悪天候後)チェックシート</title>
+<style>
+  :root{
+    --ink:#1c2430;
+    --paper:#f5f6f4;
+    --card:#ffffff;
+    --line:#d4d8d2;
+    --safety:#f5c400;
+    --safety-deep:#8a6d00;
+    --ok:#1a7f4e;
+    --warn:#c77700;
+    --ng:#c62828;
+    --na:#7a8088;
+    --accent:#20415f;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Yu Gothic",Meiryo,sans-serif;
+    font-size:15px;
+    line-height:1.6;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 90px;}
+
+  /* ===== header ===== */
+  .sheet-head{
+    background:var(--ink);
+    color:#fff;
+    border-radius:10px;
+    padding:18px 20px 16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .sheet-head::before{
+    content:"";
+    position:absolute;inset:0 0 auto 0;height:8px;
+    background:repeating-linear-gradient(-45deg,var(--safety) 0 14px,var(--ink) 14px 28px);
+  }
+  .sheet-head h1{margin:10px 0 2px;font-size:1.25rem;letter-spacing:.04em;}
+  .sheet-head .sub{font-size:.8rem;opacity:.75;}
+  .doc-no{position:absolute;top:16px;right:18px;font-size:.7rem;opacity:.6;letter-spacing:.08em;}
+
+  /* ===== site info ===== */
+  .info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:10px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:14px;
+    margin-top:12px;
+  }
+  .field label{display:block;font-size:.72rem;font-weight:700;color:var(--accent);letter-spacing:.05em;margin-bottom:3px;}
+  .field input[type=text],.field input[type=date],.field input[type=number]{
+    width:100%;
+    border:1px solid var(--line);
+    border-radius:6px;
+    padding:8px 10px;
+    font-size:.95rem;
+    background:#fcfcfb;
+  }
+  .field input:focus,textarea:focus{outline:2px solid var(--safety);outline-offset:1px;border-color:var(--safety-deep);}
+  .pair{display:flex;gap:8px;align-items:center;}
+  .pair input{flex:1;}
+  .pair span{font-size:.8rem;color:#555;white-space:nowrap;}
+
+  /* ===== progress ===== */
+  .progress{
+    position:sticky;top:0;z-index:20;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:0 0 10px 10px;
+    margin-top:14px;
+    padding:10px 14px;
+    display:flex;align-items:center;gap:12px;
+    box-shadow:0 3px 10px rgba(0,0,0,.06);
+  }
+  .bar{flex:1;height:10px;background:#e8eae6;border-radius:5px;overflow:hidden;}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--safety),#e0b100);transition:width .25s;}
+  .progress .count{font-size:.8rem;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .progress .ngcount{font-size:.8rem;color:var(--ng);font-weight:700;white-space:nowrap;}
+
+  /* ===== sections ===== */
+  section.block{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:10px;
+    margin-top:16px;
+    overflow:hidden;
+  }
+  .block-head{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;
+    background:linear-gradient(0deg,rgba(245,196,0,.12),rgba(245,196,0,.12)),var(--card);
+    border-bottom:2px solid var(--safety);
+  }
+  .block-head .tag{
+    min-width:38px;height:38px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--ink);color:var(--safety);
+    font-weight:800;font-size:1.05rem;
+    border-radius:8px;flex-shrink:0;
+  }
+  .block-head h2{margin:0;font-size:1rem;letter-spacing:.03em;}
+  .block-head .done{margin-left:auto;font-size:.75rem;color:#666;font-variant-numeric:tabular-nums;}
+
+  .item{
+    display:flex;flex-wrap:wrap;gap:8px;
+    padding:12px 14px;
+    border-bottom:1px solid var(--line);
+    align-items:center;
+  }
+  .item:last-child{border-bottom:none;}
+  .item.is-ng{background:#fdf3f3;}
+  .item.is-warn{background:#fdf8ee;}
+  .item .no{
+    flex-shrink:0;width:24px;height:24px;border-radius:50%;
+    background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    font-size:.72rem;font-weight:700;line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .item .txt{flex:1 1 320px;font-size:.88rem;}
+  .item .txt small{display:block;color:var(--ng);font-size:.76rem;margin-top:2px;}
+  .choices{display:flex;gap:6px;flex-shrink:0;margin-left:auto;}
+  .choices button{
+    width:44px;height:40px;
+    border:1.5px solid var(--line);
+    border-radius:8px;
+    background:#fbfbfa;
+    font-size:1.05rem;font-weight:700;
+    cursor:pointer;color:#9aa0a6;
+    transition:all .12s;
+  }
+  .choices button:hover{border-color:var(--ink);color:var(--ink);}
+  .choices button:focus-visible{outline:2px solid var(--safety);outline-offset:1px;}
+  .choices button.sel-ok{background:var(--ok);border-color:var(--ok);color:#fff;}
+  .choices button.sel-warn{background:var(--warn);border-color:var(--warn);color:#fff;}
+  .choices button.sel-ng{background:var(--ng);border-color:var(--ng);color:#fff;}
+  .choices button.sel-na{background:var(--na);border-color:var(--na);color:#fff;}
+
+  /* ===== corrections ===== */
+  .note{font-size:.78rem;color:#666;padding:10px 14px 0;}
+  .corr-empty{padding:16px 14px;font-size:.85rem;color:#888;}
+  .corr-row{
+    padding:12px 14px;border-bottom:1px solid var(--line);
+  }
+  .corr-row:last-child{border-bottom:none;}
+  .corr-row .head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;}
+  .badge{
+    font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:4px;color:#fff;
+  }
+  .badge.ng{background:var(--ng);}
+  .badge.warn{background:var(--warn);}
+  .corr-row .head .where{font-size:.8rem;font-weight:700;}
+  .corr-row textarea{
+    width:100%;border:1px solid var(--line);border-radius:6px;
+    padding:8px 10px;font-size:.88rem;font-family:inherit;resize:vertical;min-height:56px;background:#fcfcfb;
+  }
+  .corr-row .confirm{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.8rem;}
+  .corr-row .confirm input{width:18px;height:18px;accent-color:var(--ok);}
+
+  textarea.free{
+    width:calc(100% - 28px);margin:12px 14px;border:1px solid var(--line);border-radius:6px;
+    padding:8px 10px;font-size:.88rem;font-family:inherit;resize:vertical;min-height:70px;background:#fcfcfb;
+  }
+
+  /* ===== footer rules ===== */
+  .rules{
+    margin-top:16px;background:#fffbe6;border:1px solid #e8d98a;border-radius:10px;
+    padding:12px 16px;font-size:.78rem;color:#5b4d00;
+  }
+  .rules b{color:#8a6d00;}
+  .rules ol{margin:4px 0 0;padding-left:18px;}
+
+  /* ===== action bar ===== */
+  .actions{
+    position:fixed;bottom:0;left:0;right:0;z-index:30;
+    background:rgba(28,36,48,.96);
+    padding:10px 14px;
+    display:flex;gap:10px;justify-content:center;
+  }
+  .actions button{
+    border:none;border-radius:8px;
+    padding:10px 18px;font-size:.9rem;font-weight:700;cursor:pointer;font-family:inherit;
+  }
+  .btn-print{background:var(--safety);color:var(--ink);}
+  .btn-save{background:var(--ok);color:#fff;}
+  .btn-send{background:#2f6bb0;color:#fff;}
+  .btn-hist{background:transparent;color:#cfd4da;border:1px solid #5a6472 !important;}
+  .btn-reset{background:transparent;color:#cfd4da;border:1px solid #5a6472 !important;}
+  .actions button:hover{filter:brightness(1.08);}
+
+  /* ===== toast ===== */
+  .toast{
+    position:fixed;bottom:70px;left:50%;transform:translateX(-50%) translateY(10px);
+    background:var(--ink);color:#fff;font-size:.85rem;
+    padding:10px 18px;border-radius:8px;
+    opacity:0;pointer-events:none;transition:all .25s;z-index:60;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* ===== overlay panels ===== */
+  .overlay{
+    position:fixed;inset:0;z-index:50;
+    background:rgba(20,26,34,.55);
+    display:flex;align-items:flex-end;justify-content:center;
+  }
+  .overlay[hidden]{display:none !important;}
+  .panel{
+    background:var(--card);width:100%;max-width:640px;
+    border-radius:14px 14px 0 0;
+    max-height:82vh;display:flex;flex-direction:column;
+  }
+  @media (min-width:700px){
+    .overlay{align-items:center;}
+    .panel{border-radius:14px;}
+  }
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:14px 16px;border-bottom:2px solid var(--safety);
+  }
+  .panel-head h3{margin:0;font-size:1rem;}
+  .panel-close{
+    border:none;background:#eceee9;border-radius:50%;width:32px;height:32px;
+    font-size:1.1rem;cursor:pointer;color:var(--ink);
+  }
+  .panel-body{padding:14px 16px;overflow-y:auto;}
+  .hist-row{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;margin-bottom:8px;background:#fcfcfb;
+  }
+  .hist-row .meta{flex:1 1 200px;font-size:.85rem;}
+  .hist-row .meta b{display:block;}
+  .hist-row .meta span{font-size:.75rem;color:#666;}
+  .mini-btn{
+    border:1px solid var(--line);background:#fff;border-radius:6px;
+    padding:7px 12px;font-size:.8rem;font-weight:700;cursor:pointer;font-family:inherit;color:var(--ink);
+  }
+  .mini-btn.primary{background:#2f6bb0;border-color:#2f6bb0;color:#fff;}
+  .mini-btn.danger{color:var(--ng);border-color:#e2b4b4;}
+  .mini-btn:hover{filter:brightness(1.05);}
+  #send-preview{
+    background:#f4f5f2;border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;font-size:.72rem;line-height:1.5;
+    white-space:pre-wrap;word-break:break-all;max-height:38vh;overflow-y:auto;
+    font-family:inherit;margin:6px 0 0;
+  }
+
+  /* ===== print ===== */
+  @media print{
+    body{background:#fff;font-size:11px;}
+    .wrap{max-width:none;padding:0;}
+    .actions,.progress,.overlay,.toast{display:none !important;}
+    section.block,.info-grid{border-radius:0;break-inside:avoid;}
+    .choices button{display:none;}
+    .choices button.sel-ok,.choices button.sel-warn,.choices button.sel-ng,.choices button.sel-na{
+      display:inline-block;background:#fff !important;border:1.5px solid #000;
+    }
+    .choices button.sel-ok{color:var(--ok);}
+    .choices button.sel-warn{color:var(--warn);}
+    .choices button.sel-ng{color:var(--ng);}
+    .choices button.sel-na{color:var(--na);}
+    .sheet-head{background:#fff;color:#000;border:2px solid #000;}
+    .item .no{background:#fff !important;color:#000 !important;border:1.5px solid #000;}
+    .sheet-head::before{display:none;}
+    .block-head .tag{background:#000;color:#fff;}
+    input,textarea{border:none !important;border-bottom:1px solid #999 !important;border-radius:0 !important;background:#fff !important;}
+  }
+  @media (max-width:560px){
+    .item .txt{flex-basis:100%;}
+    .choices{margin-left:34px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="sheet-head">
+    <span class="doc-no">NRN 工4-510</span>
+    <h1>作業標準書(及び悪天候後)チェックシート</h1>
+    <div class="sub">日建リース工業株式会社 リニューアル事業部|2025.6.10改訂 準拠</div>
+  </header>
+
+  <div class="info-grid">
+    <div class="field"><label>点検日</label><input type="date" id="f-date"></div>
+    <div class="field"><label>現場名</label><input type="text" id="f-site" placeholder="現場名を入力"></div>
+    <div class="field"><label>元請名</label><input type="text" id="f-moto" placeholder="元請名を入力"></div>
+    <div class="field"><label>鳶会社名</label><input type="text" id="f-tobi" placeholder="鳶会社名を入力"></div>
+    <div class="field"><label>現場作業平米数</label>
+      <div class="pair"><input type="number" id="f-m2" min="0" placeholder="0"><span>m²</span></div>
+    </div>
+    <div class="field"><label>協力会社数及び作業員数</label>
+      <div class="pair"><input type="number" id="f-co" min="0" placeholder="0"><span>社</span><input type="number" id="f-worker" min="0" placeholder="0"><span>名</span></div>
+    </div>
+    <div class="field"><label>点検者</label><input type="text" id="f-inspector" placeholder="点検者名"></div>
+    <div class="field"><label>職長名</label><input type="text" id="f-foreman" placeholder="職長名"></div>
+  </div>
+
+  <div class="progress">
+    <div class="bar"><i id="bar"></i></div>
+    <span class="count" id="count">0 / 0</span>
+    <span class="ngcount" id="ngcount" hidden>要是正 0件</span>
+  </div>
+
+  <div id="sections"></div>
+
+  <!-- 是正指示事項 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="tag" style="background:var(--ng);color:#fff;">是</span>
+      <h2>是正指示事項内容</h2>
+    </div>
+    <div class="note">×・△を選択した項目が自動的にここへ表示されます。是正指示の内容を記入し、是正後に確認欄へチェックしてください。</div>
+    <div id="corrections"><div class="corr-empty">現在、是正が必要な項目はありません。</div></div>
+  </section>
+
+  <!-- 現場より指摘事項 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="tag" style="background:var(--accent);color:#fff;">指</span>
+      <h2>現場より指摘事項</h2>
+    </div>
+    <textarea class="free" id="f-siteki" placeholder="現場からの指摘事項があれば記入"></textarea>
+  </section>
+
+  <!-- 特記事項 -->
+  <section class="block">
+    <div class="block-head">
+      <span class="tag" style="background:var(--accent);color:#fff;">特</span>
+      <h2>特記事項〔その他指示事項〕</h2>
+    </div>
+    <textarea class="free" id="f-tokki" placeholder="その他の指示事項があれば記入"></textarea>
+  </section>
+
+  <div class="rules">
+    <b>記入上の注意</b>
+    <ol>
+      <li>結果は、<b>○・△・×</b>で記入する。(対象外の場合は「−」)</li>
+      <li><b>×の項目</b>については、必ず是正指示事項欄にて是正指示を行ない、是正後の確認を行なう。(<b>△は一部是正</b>)</li>
+      <li>点検結果は安全衛生管理者に報告し、記録としてファイリングする。</li>
+      <li>点検結果は、鳶作業員全員に周知し、徹底させる。</li>
+    </ol>
+  </div>
+
+</div>
+
+<div class="actions">
+  <button class="btn-save" onclick="saveRecord()">保存</button>
+  <button class="btn-send" onclick="openSend()">送信</button>
+  <button class="btn-print" onclick="window.print()">印刷 / PDF</button>
+  <button class="btn-hist" onclick="openHistory()">履歴</button>
+  <button class="btn-reset" onclick="resetAll()">リセット</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- 履歴パネル -->
+<div class="overlay" id="hist-overlay" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h3>保存済みの点検記録</h3>
+      <button class="panel-close" onclick="closeHistory()" aria-label="閉じる">×</button>
+    </div>
+    <div class="panel-body" id="hist-list"><div class="corr-empty">読み込み中…</div></div>
+  </div>
+</div>
+
+<!-- 送信パネル -->
+<div class="overlay" id="send-overlay" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h3>点検結果の送信</h3>
+      <button class="panel-close" onclick="closeSend()" aria-label="閉じる">×</button>
+    </div>
+    <div class="panel-body">
+      <label style="font-size:.72rem;font-weight:700;color:var(--accent);">送信内容の確認</label>
+      <pre id="send-preview" style="margin-bottom:12px;"></pre>
+      <div class="field" style="margin-bottom:6px;">
+        <label>送信先(会社の記録用アドレス)</label>
+        <input type="text" id="send-to" placeholder="例: anzen@example.co.jp" inputmode="email">
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:.8rem;margin-bottom:10px;">
+        <input type="checkbox" id="send-remember" checked style="width:17px;height:17px;accent-color:var(--ok);">
+        この宛先を記憶する(次回から自動入力)
+      </label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <button class="mini-btn" onclick="copyReport()">本文をコピー</button>
+        <button class="mini-btn" onclick="downloadReport()">テキスト保存(.txt)</button>
+      </div>
+      <div style="font-size:.74rem;color:#666;margin-bottom:8px;">
+        上の内容を確認してから、下のボタンで送信してください。「PDFで送信」はPDFを作ってスマホの共有画面を開くので、メールを選んで宛先(会社アドレス)に送ってください。送った報告は受信箱に蓄積されます。
+      </div>
+      <button class="mini-btn primary" style="width:100%;padding:14px;font-size:1rem;margin-bottom:8px;" onclick="sendPDF()">内容を確認しました — PDFで送信</button>
+      <button class="mini-btn" style="width:100%;padding:12px;" onclick="sendMail()">本文だけメールで送信(PDF添付なし)</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+  {tag:"A", title:"安全区画・積み降ろし作業", items:[
+    ["カラーコーンとコーンバーを使用して作業範囲の区画をしているか。"],
+    ["ガードマンが配置されているか。また、配置されてから作業開始しているか(居住者対応含む)。"],
+    ["荷降ろし作業、荷積み作業に相番作業員は付いているか。","ドライバー単独作業は原則禁止"],
+    ["区画材にガードフェンスを使用している場合、転倒・倒壊防止をしているか(特に終り仕舞い)。"],
+    ["トラックのアウトリガーの養生をしているか。","歩道等沈下し易い地盤にはバタ角等で養生"],
+    ["仮置きした材料は、第三者の安全通路を確保し区画内に納めているか。"],
+    ["第三者が付近を通行する際は作業を一旦中止しているか。"],
+    ["トラックの滑動防止措置(輪止め)が取られているか。"],
+    ["ドライバー安全装備(保護帽・安全帯・安全靴・長袖・手袋)を正しく装着しているか。"]
+  ]},
+  {tag:"B", title:"養生関連", items:[
+    ["共用部の電源を使用させて頂く場合、漏電遮断措置(ビリビリガード等)をしているか。"],
+    ["材料仮置き時、地盤・壁面・既存フェンスなどを養生(コンパネ・クッション等)しているか。"],
+    ["材料仮置き時、地盤がインターロッキングの際、傷つけない様養生しているか。","直置き厳禁"],
+    ["材料仮置き・作業動線にある門扉・庭園灯はパイプクッション等で養生してあるか。"],
+    ["休憩に入る際は、ロープ等で材料の転倒防止を行なってからその場を離れているか。"],
+    ["屋上部分への材料仮置きをさせて頂く場合もプラベニ・コンパネ等で養生しているか。"],
+    ["材料搬入出時、トラック進入場所及び台車動線のマンホールは養生されているか。"],
+    ["ジャッキベースがマンホールに掛かるような地組みの場合、バタ角等で養生しているか。","極力マンホールからベースをずらす"]
+  ]},
+  {tag:"C", title:"材料荷上げ(荷降ろし)作業", items:[
+    ["材料荷上げ(荷降ろし)には、介錯ロープを使用して荷受場所まで材料誘導しているか。"],
+    ["狭いスペースでの荷上げ(荷降ろし)で、材料落下の際、下捌き者の逃場確保の対策を取っているか。"],
+    ["各部材の吊り方は標準書通りか。","別紙:各部材吊り方・NG吊り方あり"],
+    ["荷取り作業員は、命綱フックを足場の支柱等に掛けているか。","ブレス・先行手摺材へ掛けない"],
+    ["荷受場所の隣(最低1スパン部分)には幅木を設置して、飛来・落下防止しているか。"],
+    ["荷上げ(荷降ろし)に使用する機械(ホイスト・ウィンチ)は点検したモノを使用しているか。"],
+    ["玉掛用具は始業前に確認して使用しているか。","別紙:NG吊り具と点検表あり"]
+  ]},
+  {tag:"D", title:"架設作業", items:[
+    ["地組みは、庭園灯や消火栓に注意して行なっているか。","破損に注意と消火栓部に開口設置等"],
+    ["タワーの組立は、タラップ付ハッチアンチを使用しているか。"],
+    ["やぐらを屋上等に設置する場合、元請担当者と打合せ済か。3点以上の支持をしているか。"],
+    ["足場上へ架設直前の材料配りは、標準書通り行なっているか。仮置場両側幅木しているか。"],
+    ["親綱設置はされているか。又、親綱張り方は標準書通りか。"],
+    ["ラッセルネットは適度に緊張させて、また300mm程度ラップさせて張っているか。"],
+    ["朝顔設置は、足場せり上げ前に行なっているか。","単管+足場板の場合、命綱を建地に掛けて作業"],
+    ["最上段の布板は番線結束されているか。","壁上渡りやブラケット差込部分も注意"],
+    ["メッシュシートは原則足場せり上げ3段毎に張り上げ、飛来・落下養生となっているか。"]
+  ]},
+  {tag:"E", title:"解体・荷降ろし作業", items:[
+    ["ラッセルネット撤去は足場解体層と同時に行なっているか。","先行解体していないか"],
+    ["朝顔解体は、足場解体前に行なっていないか。","単管+足場板の場合、命綱を建地に掛けて作業"],
+    ["解体前段取りで、建枠使用の場合、連結ピンの抜け止めチェックは行なっているか。"],
+    ["各部材の荷降ろし時吊り方は標準書通りか。","別紙:各部材吊り方あり"],
+    ["荷降ろし作業員(ロープマン)と手渡し作業員は異なる位置に命綱を掛けているか。"],
+    ["荷降ろし場下部はコンパネ等で養生しているか。"],
+    ["足場上に解体材料を残置したまま休憩に入っていないか、もしくは作業終了していないか。"]
+  ]},
+  {tag:"他", title:"その他(強風・地震・強雨等後確認)", items:[
+    ["床材の損傷・取付及び掛け渡し(番線結束等)状態に異常はないか。"],
+    ["建地、布、腕木等の緊結部、接続部及び取付部にゆるみやガタはないか。"],
+    ["緊結材及び緊結金具(クランプ含む)の損傷はないか。"],
+    ["筋交い、幅木、手すり、中さん等の取付状態は異常ないか。"],
+    ["脚部の沈下及び滑動防止の状況に異常はないか。"],
+    ["筋交い、控え、壁つなぎ等の補強材に破損や脱落はないか。"],
+    ["建地、布、腕木等に損傷・破損はないか。"],
+    ["朝顔等落下安全設備に異常・破損はないか。"]
+  ]}
+];
+
+const CIRCLED = ["①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩"];
+const CHOICES = [
+  {v:"ok",  label:"○", cls:"sel-ok",  aria:"良好"},
+  {v:"warn",label:"△", cls:"sel-warn",aria:"一部是正"},
+  {v:"ng",  label:"×", cls:"sel-ng",  aria:"要是正"},
+  {v:"na",  label:"−", cls:"sel-na",  aria:"対象外"}
+];
+
+const state = {};      // key -> value
+const corrTexts = {};  // key -> {text, confirmed}
+
+const secWrap = document.getElementById("sections");
+
+DATA.forEach((sec, si) => {
+  const block = document.createElement("section");
+  block.className = "block";
+  const head = document.createElement("div");
+  head.className = "block-head";
+  head.innerHTML = `<span class="tag">${sec.tag}</span><h2>${sec.title}</h2><span class="done" id="done-${si}"></span>`;
+  block.appendChild(head);
+
+  sec.items.forEach((it, ii) => {
+    const key = si + "-" + ii;
+    const row = document.createElement("div");
+    row.className = "item";
+    row.id = "item-" + key;
+    const noteHtml = it[1] ? `<small>※ ${it[1]}</small>` : "";
+    row.innerHTML = `
+      <span class="no">${ii+1}</span>
+      <div class="txt">${it[0]}${noteHtml}</div>
+      <div class="choices" role="group" aria-label="${sec.tag}${ii+1} 結果">
+        ${CHOICES.map(c => `<button type="button" data-key="${key}" data-v="${c.v}" data-cls="${c.cls}" aria-label="${c.aria}" title="${c.aria}">${c.label}</button>`).join("")}
+      </div>`;
+    block.appendChild(row);
+  });
+  secWrap.appendChild(block);
+});
+
+secWrap.addEventListener("click", e => {
+  const btn = e.target.closest("button[data-key]");
+  if (!btn) return;
+  const key = btn.dataset.key, v = btn.dataset.v;
+  state[key] = (state[key] === v) ? null : v;   // 再タップで解除
+  render();
+});
+
+function render(){
+  let answered = 0, total = 0, ngCount = 0;
+
+  DATA.forEach((sec, si) => {
+    let secDone = 0;
+    sec.items.forEach((it, ii) => {
+      total++;
+      const key = si + "-" + ii;
+      const v = state[key] || null;
+      if (v) { answered++; secDone++; }
+      if (v === "ng" || v === "warn") ngCount++;
+      const row = document.getElementById("item-" + key);
+      row.classList.toggle("is-ng", v === "ng");
+      row.classList.toggle("is-warn", v === "warn");
+      row.querySelectorAll("button").forEach(b => {
+        b.classList.remove("sel-ok","sel-warn","sel-ng","sel-na");
+        if (b.dataset.v === v) b.classList.add(b.dataset.cls);
+      });
+    });
+    document.getElementById("done-" + si).textContent = secDone + " / " + sec.items.length;
+  });
+
+  document.getElementById("bar").style.width = total ? (answered/total*100) + "%" : "0";
+  document.getElementById("count").textContent = answered + " / " + total;
+  const ngEl = document.getElementById("ngcount");
+  ngEl.hidden = ngCount === 0;
+  ngEl.textContent = "要是正 " + ngCount + "件";
+
+  renderCorrections();
+}
+
+function renderCorrections(){
+  const box = document.getElementById("corrections");
+  const rows = [];
+  DATA.forEach((sec, si) => {
+    sec.items.forEach((it, ii) => {
+      const key = si + "-" + ii;
+      if (state[key] === "ng" || state[key] === "warn") {
+        rows.push({key, sec, ii, v: state[key], text: it[0]});
+      }
+    });
+  });
+
+  if (!rows.length) {
+    box.innerHTML = `<div class="corr-empty">現在、是正が必要な項目はありません。</div>`;
+    return;
+  }
+
+  box.innerHTML = rows.map(r => {
+    const saved = corrTexts[r.key] || {text:"", confirmed:false};
+    return `
+    <div class="corr-row">
+      <div class="head">
+        <span class="badge ${r.v === "ng" ? "ng" : "warn"}">${r.v === "ng" ? "×" : "△"}</span>
+        <span class="where">項目 ${r.sec.tag}-${r.ii+1}</span>
+        <span style="font-size:.8rem;color:#555;">${r.text}</span>
+      </div>
+      <textarea data-corr="${r.key}" placeholder="是正指示の内容を記入">${saved.text}</textarea>
+      <label class="confirm">
+        <input type="checkbox" data-confirm="${r.key}" ${saved.confirmed ? "checked" : ""}>
+        是正後の確認済(確認欄)
+      </label>
+    </div>`;
+  }).join("");
+}
+
+document.getElementById("corrections").addEventListener("input", e => {
+  const t = e.target;
+  if (t.dataset.corr) {
+    corrTexts[t.dataset.corr] = corrTexts[t.dataset.corr] || {text:"", confirmed:false};
+    corrTexts[t.dataset.corr].text = t.value;
+  }
+});
+document.getElementById("corrections").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.confirm) {
+    corrTexts[t.dataset.confirm] = corrTexts[t.dataset.confirm] || {text:"", confirmed:false};
+    corrTexts[t.dataset.confirm].confirmed = t.checked;
+  }
+});
+
+function resetAll(){
+  if (!confirm("すべての入力内容をリセットしますか?")) return;
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.keys(corrTexts).forEach(k => delete corrTexts[k]);
+  document.querySelectorAll("input[type=text],input[type=number],textarea").forEach(el => el.value = "");
+  document.getElementById("f-date").value = "";
+  render();
+}
+
+// ================= 保存・履歴・送信 =================
+// ★ 会社の記録用アドレスをここに入れると、宛先が最初から自動入力されます
+const COMPANY_EMAIL = "y-yanagita@nrg.co.jp";
+
+const RESULT_LABEL = {ok:"○", warn:"△", ng:"×", na:"−"};
+const FIELDS = ["f-date","f-site","f-moto","f-tobi","f-m2","f-co","f-worker","f-inspector","f-foreman","f-siteki","f-tokki"];
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tm);
+  t._tm = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function collectData(){
+  const fields = {};
+  FIELDS.forEach(id => fields[id] = document.getElementById(id).value);
+  return {
+    savedAt: new Date().toISOString(),
+    fields,
+    state: {...state},
+    corrTexts: JSON.parse(JSON.stringify(corrTexts))
+  };
+}
+
+function applyData(rec){
+  FIELDS.forEach(id => document.getElementById(id).value = (rec.fields && rec.fields[id]) || "");
+  Object.keys(state).forEach(k => delete state[k]);
+  Object.assign(state, rec.state || {});
+  Object.keys(corrTexts).forEach(k => delete corrTexts[k]);
+  Object.assign(corrTexts, rec.corrTexts || {});
+  render();
+}
+
+function hasStorage(){ return typeof window.storage !== "undefined"; }
+function newRecKey(){ return "records:" + Date.now() + "-" + Math.random().toString(36).slice(2,6); }
+
+async function saveRecord(){
+  const rec = collectData();
+  const site = rec.fields["f-site"] || "現場名未入力";
+  const date = rec.fields["f-date"] || "日付未入力";
+  if (hasStorage()) {
+    try {
+      const result = await window.storage.set(newRecKey(), JSON.stringify(rec), true);
+      if (result) { toast("保存しました(" + date + " / " + site + ")"); return; }
+    } catch(e) { console.error("storage error:", e); }
+    toast("保存に失敗しました。JSONファイルとして書き出します");
+  }
+  downloadJSON(rec, site, date);
+}
+
+function downloadJSON(rec, site, date){
+  const blob = new Blob([JSON.stringify(rec, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "点検記録_" + date + "_" + site + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("JSONファイルを書き出しました");
+}
+
+// ---- 履歴 ----
+async function openHistory(){
+  const ov = document.getElementById("hist-overlay");
+  const list = document.getElementById("hist-list");
+  ov.hidden = false;
+  if (!hasStorage()) {
+    list.innerHTML = `<div class="corr-empty">この端末ではフォーム内の履歴保存は使えません。送信した点検報告は、会社アドレスのメール受信箱に蓄積されています(件名「【点検報告】」で検索すると一覧できます)。手元に控えを残したい場合は「保存」ボタンでファイル書き出しができます。</div>`;
+    return;
+  }
+  list.innerHTML = `<div class="corr-empty">読み込み中…</div>`;
+  const rows = [];
+  // 共有記録(送信で自動蓄積)+ 旧個人保存分をまとめて読み込む
+  for (const shared of [true, false]) {
+    let keys = [];
+    try {
+      const res = await window.storage.list("records:", shared);
+      keys = (res && res.keys) ? res.keys : [];
+    } catch(e) { console.error(e); }
+    for (const k of keys) {
+      try {
+        const r = await window.storage.get(k, shared);
+        rows.push({key:k, shared, rec: JSON.parse(r.value)});
+      } catch(e) { console.error(e); }
+    }
+  }
+  if (!rows.length) {
+    list.innerHTML = `<div class="corr-empty">保存済みの記録はまだありません。「送信」すると自動でここに蓄積されます。</div>`;
+    return;
+  }
+  // 古い順に並べ、新しい記録は一番最後に追加されていく
+  rows.sort((a,b) => (a.rec.savedAt || "").localeCompare(b.rec.savedAt || ""));
+  histCache = rows;
+  const sentCount = rows.filter(r => r.rec.sentAt).length;
+  list.innerHTML = `
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+      <span style="font-size:.8rem;color:#555;">全 ${rows.length}件(うち送信済 ${sentCount}件)</span>
+      <button class="mini-btn" style="margin-left:auto;" onclick="exportAllCSV()">全記録をCSVで書き出し</button>
+    </div>
+    <div style="font-size:.7rem;color:#888;margin-bottom:10px;">送信された点検記録はここに自動で蓄積されます(このフォームの利用者全員分)。</div>` +
+  rows.map(({key, shared, rec}, idx) => {
+    const f = rec.fields || {};
+    const total = Object.values(rec.state || {}).filter(Boolean).length;
+    const ng = Object.values(rec.state || {}).filter(v => v === "ng" || v === "warn").length;
+    const saved = new Date(rec.savedAt).toLocaleString("ja-JP");
+    const sent = rec.sentAt
+      ? `<span style="color:#2f6bb0;font-weight:700;">✓送信済</span>`
+      : `<span style="color:#999;">下書き(手動保存)</span>`;
+    return `<div class="hist-row">
+      <div class="meta">
+        <b>No.${idx+1} ${f["f-date"] || "日付なし"} ${escapeHtml(f["f-site"] || "現場名なし")}</b>
+        <span>点検者: ${escapeHtml(f["f-inspector"] || "-")} / 回答 ${total}件 / 要是正 ${ng}件</span>
+        <span>${sent} / 保存 ${saved}</span>
+      </div>
+      <button class="mini-btn primary" onclick="loadRecord('${key}', ${shared})">読み込む</button>
+      <button class="mini-btn danger" onclick="deleteRecord('${key}', ${shared})">削除</button>
+    </div>`;
+  }).join("");
+}
+function closeHistory(){ document.getElementById("hist-overlay").hidden = true; }
+
+let histCache = [];
+function exportAllCSV(){
+  if (!histCache.length) { toast("書き出す記録がありません"); return; }
+  const head = ["保存日時","送信日時","送信先","点検日","現場名","元請名","鳶会社名","平米数","協力会社数","作業員数","点検者","職長名","回答数","○","△","×","対象外","要是正項目","現場より指摘事項","特記事項"];
+  const lines = [head.join(",")];
+  histCache.forEach(({rec}) => {
+    const f = rec.fields || {};
+    const vals = Object.values(rec.state || {}).filter(Boolean);
+    const cnt = v => vals.filter(x => x === v).length;
+    const ngItems = [];
+    DATA.forEach((sec, si) => sec.items.forEach((it, ii) => {
+      const v = (rec.state || {})[si + "-" + ii];
+      if (v === "ng" || v === "warn") ngItems.push(sec.tag + "-" + (ii+1) + "[" + RESULT_LABEL[v] + "]");
+    }));
+    const q = s => '"' + String(s == null ? "" : s).replace(/"/g, '""') + '"';
+    lines.push([
+      q(new Date(rec.savedAt).toLocaleString("ja-JP")),
+      q(rec.sentAt ? new Date(rec.sentAt).toLocaleString("ja-JP") : ""),
+      q(rec.sentTo || ""),
+      q(f["f-date"]), q(f["f-site"]), q(f["f-moto"]), q(f["f-tobi"]),
+      q(f["f-m2"]), q(f["f-co"]), q(f["f-worker"]),
+      q(f["f-inspector"]), q(f["f-foreman"]),
+      vals.length, cnt("ok"), cnt("warn"), cnt("ng"), cnt("na"),
+      q(ngItems.join(" ")),
+      q(f["f-siteki"]), q(f["f-tokki"])
+    ].join(","));
+  });
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "点検記録一覧_" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("CSVを書き出しました(Excelで開けます)");
+}
+
+async function loadRecord(key, shared){
+  try {
+    const r = await window.storage.get(key, shared);
+    applyData(JSON.parse(r.value));
+    closeHistory();
+    toast("記録を読み込みました");
+    window.scrollTo({top:0, behavior:"smooth"});
+  } catch(e) { console.error(e); toast("読み込みに失敗しました"); }
+}
+async function deleteRecord(key, shared){
+  if (!confirm("この記録を削除しますか?")) return;
+  try {
+    await window.storage.delete(key, shared);
+    toast("削除しました");
+    openHistory();
+  } catch(e) { console.error(e); toast("削除に失敗しました"); }
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+// ---- 送信 ----
+function buildReport(){
+  const g = id => document.getElementById(id).value || "-";
+  const lines = [];
+  lines.push("■ 作業標準書(及び悪天候後)チェックシート 点検結果");
+  lines.push("点検日: " + g("f-date") + " / 現場名: " + g("f-site"));
+  lines.push("元請名: " + g("f-moto") + " / 鳶会社名: " + g("f-tobi"));
+  lines.push("平米数: " + g("f-m2") + "m2 / 協力会社 " + g("f-co") + "社・作業員 " + g("f-worker") + "名");
+  lines.push("点検者: " + g("f-inspector") + " / 職長名: " + g("f-foreman"));
+  lines.push("");
+  let ngList = [];
+  DATA.forEach((sec, si) => {
+    lines.push("【" + sec.tag + " " + sec.title + "】");
+    sec.items.forEach((it, ii) => {
+      const key = si + "-" + ii;
+      const v = state[key];
+      lines.push(" " + sec.tag + "-" + (ii+1) + " [" + (v ? RESULT_LABEL[v] : "未") + "] " + it[0]);
+      if (v === "ng" || v === "warn") ngList.push({sec, ii, v, key});
+    });
+    lines.push("");
+  });
+  if (ngList.length) {
+    lines.push("■ 是正指示事項(" + ngList.length + "件)");
+    ngList.forEach(r => {
+      const c = corrTexts[r.key] || {};
+      lines.push(" " + r.sec.tag + "-" + (r.ii+1) + " [" + RESULT_LABEL[r.v] + "] 指示内容: " + (c.text || "(未記入)") + " / 是正確認: " + (c.confirmed ? "済" : "未"));
+    });
+    lines.push("");
+  } else {
+    lines.push("■ 是正指示事項: なし");
+    lines.push("");
+  }
+  const siteki = document.getElementById("f-siteki").value;
+  const tokki = document.getElementById("f-tokki").value;
+  if (siteki) { lines.push("■ 現場より指摘事項"); lines.push(siteki); lines.push(""); }
+  if (tokki) { lines.push("■ 特記事項"); lines.push(tokki); lines.push(""); }
+  return lines.join("\n");
+}
+
+// ---- 既定の送信先(記憶) ----
+let defaultTo = "";
+async function loadDefaultTo(){
+  if (hasStorage()) {
+    try {
+      const r = await window.storage.get("settings:sendTo");
+      if (r && r.value) { defaultTo = r.value; return; }
+    } catch(e) { /* 未設定 */ }
+  }
+  try {
+    const v = localStorage.getItem("sendTo");
+    if (v) defaultTo = v;
+  } catch(e) { /* 利用不可の環境 */ }
+}
+async function saveDefaultTo(addr){
+  defaultTo = addr;
+  if (hasStorage()) {
+    try { await window.storage.set("settings:sendTo", addr); return; } catch(e) { console.error(e); }
+  }
+  try { localStorage.setItem("sendTo", addr); } catch(e) { /* 利用不可の環境 */ }
+}
+
+function openSend(){
+  const toEl = document.getElementById("send-to");
+  if (!toEl.value) toEl.value = COMPANY_EMAIL || defaultTo || "";
+  document.getElementById("send-preview").textContent = buildReport();
+  document.getElementById("send-overlay").hidden = false;
+}
+function closeSend(){ document.getElementById("send-overlay").hidden = true; }
+
+function checkComplete(){
+  let total = 0;
+  DATA.forEach(sec => total += sec.items.length);
+  const answered = Object.values(state).filter(Boolean).length;
+  if (answered < total) {
+    return confirm("未回答の項目が " + (total - answered) + "件あります。このまま送信しますか?\n(点検が終わっていない場合は「キャンセル」を押して続きを入力してください)");
+  }
+  return true;
+}
+
+function sendMail(){
+  const to = document.getElementById("send-to").value.trim();
+  if (!to || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    toast("送信先メールアドレスを入力してください");
+    document.getElementById("send-to").focus();
+    return;
+  }
+  if (!checkComplete()) return;
+  if (document.getElementById("send-remember").checked) saveDefaultTo(to);
+  const site = document.getElementById("f-site").value || "現場名未入力";
+  const date = document.getElementById("f-date").value || "";
+  const subject = "【点検報告】" + date + " " + site + " 作業標準書チェックシート";
+  let body = buildReport();
+  // mailtoの長さ制限対策(超過時は○項目を省略)
+  if (encodeURIComponent(body).length > 14000) {
+    body = body.split("\n").filter(l => !/^ [A-E他]-\d+ \[○\]/.test(l)).join("\n")
+      + "\n※本文が長いため○項目は省略しています。全文は添付のtxt/PDFをご確認ください。";
+  }
+  // 送信と同時に、この端末で履歴保存が使える場合は自動蓄積
+  autoSaveOnSend(to);
+  closeSend();
+  location.href = "mailto:" + encodeURIComponent(to)
+    + "?subject=" + encodeURIComponent(subject)
+    + "&body=" + encodeURIComponent(body);
+  toast("メールアプリを開きました。送信ボタンを押して完了です");
+}
+
+// ---- PDFで送信 ----
+function loadHtml2pdf(){
+  if (window.html2pdf) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+    s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+function buildReportHTML(){
+  const g = id => escapeHtml(document.getElementById(id).value || "-");
+  const colors = {ok:"#1a7f4e", warn:"#c77700", ng:"#c62828", na:"#7a8088"};
+  const el = document.createElement("div");
+  el.style.cssText = "width:720px;margin:0 auto;background:#fff;color:#111;font-family:'Hiragino Kaku Gothic ProN','Yu Gothic',Meiryo,sans-serif;font-size:11px;line-height:1.5;padding:4px;";
+  let h = `
+    <div style="border:2px solid #111;padding:10px 14px;margin-bottom:10px;page-break-inside:avoid;">
+      <div style="font-size:16px;font-weight:800;">作業標準書(及び悪天候後)チェックシート 点検報告</div>
+      <div style="font-size:9px;color:#555;">日建リース工業株式会社 リニューアル事業部|NRN 工4-510</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:10px;page-break-inside:avoid;">
+      <tr>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;width:14%;">点検日</td><td style="border:1px solid #999;padding:4px 8px;width:19%;">${g("f-date")}</td>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;width:14%;">現場名</td><td style="border:1px solid #999;padding:4px 8px;width:19%;">${g("f-site")}</td>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;width:14%;">元請名</td><td style="border:1px solid #999;padding:4px 8px;">${g("f-moto")}</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;">鳶会社名</td><td style="border:1px solid #999;padding:4px 8px;">${g("f-tobi")}</td>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;">平米数</td><td style="border:1px solid #999;padding:4px 8px;">${g("f-m2")} m²</td>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;">協力会社/作業員</td><td style="border:1px solid #999;padding:4px 8px;">${g("f-co")}社 / ${g("f-worker")}名</td>
+      </tr>
+      <tr>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;">点検者</td><td style="border:1px solid #999;padding:4px 8px;">${g("f-inspector")}</td>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;">職長名</td><td style="border:1px solid #999;padding:4px 8px;">${g("f-foreman")}</td>
+        <td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;"></td><td style="border:1px solid #999;padding:4px 8px;"></td>
+      </tr>
+    </table>`;
+  DATA.forEach((sec, si) => {
+    h += `<div style="page-break-inside:avoid;"><div style="background:#1c2430;color:#f5c400;font-weight:800;padding:4px 10px;">${sec.tag} ${sec.title}</div>
+      <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">`;
+    sec.items.forEach((it, ii) => {
+      const v = state[si + "-" + ii];
+      const label = v ? RESULT_LABEL[v] : "";
+      const color = v ? colors[v] : "#999";
+      h += `<tr>
+        <td style="border:1px solid #999;padding:3px 6px;width:24px;text-align:center;">${ii+1}</td>
+        <td style="border:1px solid #999;padding:3px 6px;">${escapeHtml(it[0])}${it[1] ? `<span style="color:#c62828;font-size:9px;"> ※${escapeHtml(it[1])}</span>` : ""}</td>
+        <td style="border:1px solid #999;padding:3px 6px;width:34px;text-align:center;font-weight:800;font-size:13px;color:${color};">${label}</td>
+      </tr>`;
+    });
+    h += `</table></div>`;
+  });
+  const ngRows = [];
+  DATA.forEach((sec, si) => sec.items.forEach((it, ii) => {
+    const v = state[si + "-" + ii];
+    if (v === "ng" || v === "warn") {
+      const c = corrTexts[si + "-" + ii] || {};
+      ngRows.push(`<tr>
+        <td style="border:1px solid #999;padding:3px 6px;width:60px;text-align:center;">${sec.tag}-${ii+1} [${RESULT_LABEL[v]}]</td>
+        <td style="border:1px solid #999;padding:3px 6px;">${escapeHtml(c.text || "(未記入)")}</td>
+        <td style="border:1px solid #999;padding:3px 6px;width:70px;text-align:center;">${c.confirmed ? "確認済" : "未確認"}</td>
+      </tr>`);
+    }
+  }));
+  h += `<div style="page-break-inside:avoid;"><div style="background:#c62828;color:#fff;font-weight:800;padding:4px 10px;">是正指示事項内容</div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+    ${ngRows.length ? ngRows.join("") : `<tr><td style="border:1px solid #999;padding:4px 8px;">是正が必要な項目はありません。</td></tr>`}
+    </table></div>`;
+  const siteki = document.getElementById("f-siteki").value;
+  const tokki = document.getElementById("f-tokki").value;
+  h += `<div style="page-break-inside:avoid;"><div style="background:#20415f;color:#fff;font-weight:800;padding:4px 10px;">現場より指摘事項/特記事項</div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:8px;">
+      <tr><td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;width:90px;">指摘事項</td><td style="border:1px solid #999;padding:4px 8px;white-space:pre-wrap;">${escapeHtml(siteki || "-")}</td></tr>
+      <tr><td style="border:1px solid #999;padding:4px 8px;background:#f2f2ee;">特記事項</td><td style="border:1px solid #999;padding:4px 8px;white-space:pre-wrap;">${escapeHtml(tokki || "-")}</td></tr>
+    </table></div>
+    <div style="font-size:9px;color:#555;">結果は○・△・×で記入。×の項目は是正指示を行ない、是正後の確認を行なう(△は一部是正)。点検結果は安全衛生管理者に報告し、記録としてファイリングする。</div>`;
+  el.innerHTML = h;
+  return el;
+}
+
+let pdfBusy = false;
+async function sendPDF(){
+  if (pdfBusy) return;
+  if (!checkComplete()) return;
+  pdfBusy = true;
+  toast("PDFを作成しています…少しお待ちください");
+  const to = document.getElementById("send-to").value.trim() || COMPANY_EMAIL;
+  const site = document.getElementById("f-site").value || "現場名未入力";
+  const date = document.getElementById("f-date").value || "日付未入力";
+  const fname = "点検報告_" + date + "_" + site + ".pdf";
+  let blob;
+  const holder = document.createElement("div");
+  holder.style.cssText = "position:fixed;inset:0;background:#fff;z-index:9998;overflow:auto;padding:14px 8px;";
+  const note = document.createElement("div");
+  note.textContent = "PDFを作成しています…そのままお待ちください";
+  note.style.cssText = "text-align:center;font-size:13px;font-weight:700;color:#20415f;padding:8px;";
+  try {
+    await loadHtml2pdf();
+    const el = buildReportHTML();
+    holder.appendChild(note);
+    holder.appendChild(el);
+    document.body.appendChild(holder);
+    await new Promise(r => setTimeout(r, 120)); // 描画を待つ
+    blob = await html2pdf().set({
+      margin: [8, 8, 10, 8],
+      image: {type: "jpeg", quality: 0.92},
+      html2canvas: {scale: 2, useCORS: true, scrollX: 0, scrollY: 0, windowWidth: 760},
+      jsPDF: {unit: "mm", format: "a4", orientation: "portrait"},
+      pagebreak: {mode: ["css", "legacy"]}
+    }).from(el).output("blob");
+  } catch(e) {
+    console.error(e);
+    pdfBusy = false;
+    holder.remove();
+    toast("PDF作成に失敗しました。通信環境を確認するか「本文だけメールで送信」をお使いください");
+    return;
+  }
+  holder.remove();
+  pdfBusy = false;
+  const file = new File([blob], fname, {type: "application/pdf"});
+  // スマホ: 共有画面からメールに添付して送信
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try {
+      await navigator.share({files: [file], title: fname, text: "【点検報告】" + date + " " + site + (to ? " 宛先: " + to : "")});
+      autoSaveOnSend(to);
+      closeSend();
+      toast("共有画面でメールを選び、宛先 " + (to || "会社アドレス") + " に送信してください");
+      return;
+    } catch(e) {
+      if (e && e.name === "AbortError") return; // ユーザーがキャンセル
+      console.error(e);
+    }
+  }
+  // パソコン等: PDFを保存し、メールを開く(手動で添付)
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  autoSaveOnSend(to);
+  if (to) {
+    location.href = "mailto:" + encodeURIComponent(to)
+      + "?subject=" + encodeURIComponent("【点検報告】" + date + " " + site + " 作業標準書チェックシート")
+      + "&body=" + encodeURIComponent("点検報告のPDFを添付します。\n(ダウンロードした「" + fname + "」をこのメールに添付してください)");
+  }
+  toast("PDFを保存しました。メールに添付して送信してください");
+}
+
+async function autoSaveOnSend(to){
+  // 履歴保存が使える環境(claude.ai上)でのみ自動蓄積。使えない環境では受信箱が記録になる
+  if (!hasStorage()) return;
+  const rec = collectData();
+  rec.sentAt = new Date().toISOString();
+  rec.sentTo = to;
+  try {
+    await window.storage.set(newRecKey(), JSON.stringify(rec), true);
+  } catch(e) { console.error("auto-save error:", e); }
+}
+
+async function copyReport(){
+  try {
+    await navigator.clipboard.writeText(buildReport());
+    toast("本文をコピーしました。メールやチャットに貼り付けできます");
+  } catch(e) {
+    toast("コピーできませんでした。プレビューを長押しで選択してください");
+  }
+}
+
+function downloadReport(){
+  const site = document.getElementById("f-site").value || "現場名未入力";
+  const date = document.getElementById("f-date").value || "日付未入力";
+  const blob = new Blob([buildReport()], {type:"text/plain;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "点検報告_" + date + "_" + site + ".txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("テキストファイルを保存しました");
+}
+
+// 背景タップで閉じる
+document.getElementById("hist-overlay").addEventListener("click", e => { if (e.target.id === "hist-overlay") closeHistory(); });
+document.getElementById("send-overlay").addEventListener("click", e => { if (e.target.id === "send-overlay") closeSend(); });
+
+// 点検日の初期値 = 今日
+document.getElementById("f-date").valueAsDate = new Date();
+loadDefaultTo();
+render();
+</script>
+</body>
+</html>
